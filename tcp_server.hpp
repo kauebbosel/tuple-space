@@ -1,15 +1,15 @@
 #pragma once
 
-// Winsock2 deve ser incluído antes de qualquer header do Windows
-// para evitar conflitos com <windows.h>.
-#include <winsock2.h>
-#include <ws2tcpip.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>     // winsock removido para compatibilidade com Linux
+#include <unistd.h>
+#include <errno.h>
 
 #include "main.hpp"
 #include <string>
 
-// Linka automaticamente com a biblioteca Winsock (equivale a -lws2_32).
-#pragma comment(lib, "ws2_32.lib")
+
 
 class TcpServer {
 public:
@@ -22,7 +22,7 @@ public:
 
 private:
     // Loop de sessão: roda em thread dedicada por cliente.
-    void session(SOCKET client_sock);
+    void session(int client_sock);
 
     // Parse e execução de um comando de texto.
     // Retorna a string de resposta (com '\n' no final).
@@ -30,9 +30,9 @@ private:
 
     // Lê bytes até '\n' (descartando '\r').
     // Retorna false se a conexão foi encerrada.
-    bool read_line(SOCKET client_sock, std::string& out);
+    bool read_line(int client_sock, std::string& out);
 
     TupleServer&   ts_;
     unsigned short port_;
-    SOCKET         server_sock_;  // socket de escuta
+    int server_fd_;  // socket de escuta, modificado para compatbilidade com linux
 };
